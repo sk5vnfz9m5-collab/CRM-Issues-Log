@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRMiQ Support Watchlist — RPM Living (Demo)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,900;1,300;1,400;1,700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --juniper: #444E4C;
+      --juniper-dark: #323a38;
+      --juniper-deeper: #282D27;
+      --sage: #8BA395;
+      --mint: #BDDDD9;
+      --mint-light: #daeeed;
+      --copper: #AB784A;
+      --copper-light: #c49367;
+      --beige: #F5EFEC;
+      --beige-dark: #e8e0db;
+      --white: #FFFFFF;
+      --border: #ddd8d3;
+      --text: #3a3a38;
+      --muted: #6b7570;
+    }
+    body { font-family: 'Montserrat', sans-serif; background: #f0ede9; color: var(--text); min-height: 100vh; }
+    .page-wrap { max-width: 1100px; margin: 0 auto; background: var(--white); }
+
+    .demo-banner { background: #fef3c7; border-bottom: 1px solid #fde68a; padding: 8px 32px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #92400e; text-align: center; }
+
+    .rpm-header { background: var(--juniper-deeper); padding: 0 32px; }
+    .rpm-header-inner { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+    .rpm-logo-area { display: flex; align-items: center; gap: 14px; }
+    .csq { width: 16px; height: 16px; background: var(--copper); flex-shrink: 0; }
+    .rpm-wordmark { color: var(--white); font-size: 15px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; }
+    .rpm-sub { color: rgba(255,255,255,0.45); font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
+    .admin-ghost { font-size: 10px; color: rgba(255,255,255,0.18); cursor: pointer; padding: 5px 9px; border-radius: 2px; user-select: none; letter-spacing: 2px; }
+    .admin-ghost:hover { color: rgba(255,255,255,0.38); }
+    .copper-bar { height: 3px; background: var(--copper); }
+
+    .hero { background: var(--juniper); padding: 36px 32px 28px; }
+    .hero h1 { font-size: 20px; font-weight: 700; color: var(--white); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px; }
+    .hero p { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.9; max-width: 720px; font-weight: 300; }
+    .hero p em { color: rgba(255,255,255,0.88); font-style: italic; }
+    .hero p strong { color: rgba(255,255,255,0.88); font-weight: 600; }
+    .hero-meta { display: flex; gap: 28px; margin-top: 18px; flex-wrap: wrap; }
+    .hero-meta span { font-size: 9px; color: rgba(255,255,255,0.32); letter-spacing: 1px; text-transform: uppercase; font-weight: 600; }
+
+    .stats-band { display: grid; grid-template-columns: 1fr 1fr; background: var(--white); border-bottom: 1px solid var(--border); }
+    .stat-box { padding: 18px 24px; border-right: 1px solid var(--border); }
+    .stat-box:last-child { border-right: none; }
+    .stat-lbl { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.3px; color: var(--muted); margin-bottom: 6px; }
+    .stat-num { font-size: 28px; font-weight: 900; }
+    .stat-num.active { color: var(--copper); }
+    .stat-num.done { color: var(--sage); }
+
+    .filter-strip { background: var(--beige); border-bottom: 1px solid var(--border); padding: 11px 32px; display: flex; gap: 7px; align-items: center; }
+    .filter-lbl { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin-right: 6px; }
+    .fbtn { font-size: 10px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; padding: 5px 16px; border-radius: 1px; border: 1px solid var(--beige-dark); background: var(--white); color: var(--muted); cursor: pointer; transition: all 0.12s; }
+    .fbtn:hover { border-color: var(--juniper); color: var(--juniper); }
+    .fbtn.active { background: var(--juniper); border-color: var(--juniper); color: var(--white); }
+
+    .doc-wrap { padding: 0 32px 32px; background: var(--white); }
+    .col-headers { display: grid; grid-template-columns: 120px 1fr 110px 150px 190px; padding: 16px 16px 11px; margin-top: 24px; border-bottom: 2px solid var(--copper); }
+    .col-hdr { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.4px; color: var(--copper); }
+    .issue-row { display: grid; grid-template-columns: 120px 1fr 110px 150px 190px; padding: 15px 16px; border-bottom: 1px solid var(--border); transition: background 0.12s; }
+    .issue-row:nth-child(even) { background: var(--beige); }
+    .issue-row:hover { background: var(--mint-light); }
+    .cell { padding-right: 18px; font-size: 13px; line-height: 1.55; }
+    .cell:last-child { padding-right: 0; }
+    .cell-date { font-size: 11px; color: var(--muted); font-weight: 500; padding-top: 2px; }
+    .area-chip { display: inline-block; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--juniper); background: var(--mint); border-radius: 1px; padding: 2px 9px; margin-bottom: 6px; }
+    .desc-text { font-size: 13px; font-weight: 400; line-height: 1.55; color: var(--text); }
+    .cell-eta { font-size: 11px; color: var(--muted); font-weight: 500; padding-top: 2px; }
+    .sbadge { display: inline-block; font-size: 9px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; padding: 4px 10px; border-radius: 1px; }
+    .sbadge.in-progress { background: #fef3c7; color: #7c4a00; }
+    .sbadge.resolved { background: var(--mint); color: var(--juniper-dark); }
+    .cell-wa { font-size: 11px; font-weight: 400; line-height: 1.6; padding-top: 2px; }
+    .cell-wa.has-wa { color: var(--juniper-dark); border-left: 2px solid var(--copper); padding-left: 9px; }
+    .cell-wa.no-wa { color: #ccc; font-style: italic; font-size: 10px; }
+    .empty-doc { text-align: center; color: var(--muted); padding: 48px; font-size: 13px; font-weight: 300; }
+
+    .rpm-footer { background: var(--beige); border-top: 1px solid var(--border); padding: 14px 32px; display: flex; align-items: center; gap: 10px; }
+    .csq-sm { width: 9px; height: 9px; background: var(--copper); }
+    .footer-txt { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted); }
+
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(30,35,32,0.8); z-index: 300; align-items: center; justify-content: center; }
+    .overlay.show { display: flex; }
+    .modal { background: var(--white); border-top: 4px solid var(--copper); width: 400px; max-height: 92vh; overflow-y: auto; padding: 30px; border-radius: 2px; }
+    .modal.wide { width: 600px; }
+    .mhdr { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; }
+    .mhdr h2 { font-size: 13px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--juniper); }
+    .modal p.sub { font-size: 11px; color: var(--muted); margin-bottom: 24px; font-weight: 300; line-height: 1.6; }
+    .flabel { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); display: block; margin-bottom: 5px; margin-top: 14px; }
+    .finput { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 1px; font-size: 12px; color: var(--text); background: var(--white); font-family: 'Montserrat', sans-serif; font-weight: 400; }
+    .finput:focus { outline: none; border-color: var(--juniper); }
+    textarea.finput { resize: vertical; min-height: 64px; }
+    .frow2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btn-copper { padding: 10px 24px; background: var(--copper); color: var(--white); border: none; border-radius: 1px; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; cursor: pointer; font-family: 'Montserrat', sans-serif; transition: background 0.12s; }
+    .btn-copper:hover { background: var(--copper-light); }
+    .btn-ghost { padding: 10px 16px; background: transparent; border: 1px solid var(--border); border-radius: 1px; font-size: 10px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--muted); cursor: pointer; font-family: 'Montserrat', sans-serif; transition: all 0.12s; }
+    .btn-ghost:hover { border-color: var(--juniper); color: var(--juniper); }
+    .modal-actions { display: flex; gap: 8px; margin-top: 20px; align-items: center; flex-wrap: wrap; }
+    .login-err { font-size: 11px; color: #c0392b; margin-top: 8px; display: none; }
+
+    .atabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 22px; }
+    .atab { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; padding: 10px 18px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -2px; transition: color 0.12s; }
+    .atab:hover { color: var(--juniper); }
+    .atab.active { color: var(--copper); border-bottom-color: var(--copper); }
+    .apanel { display: none; }
+    .apanel.show { display: block; }
+
+    .air { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--beige-dark); }
+    .air:last-child { border-bottom: none; }
+    .air-info { flex: 1; }
+    .air-title { font-size: 12px; font-weight: 600; color: var(--juniper-deeper); }
+    .air-meta { font-size: 10px; color: var(--muted); margin-top: 5px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .air-btns { display: flex; gap: 5px; flex-shrink: 0; }
+    .smbtn { font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; padding: 4px 10px; border-radius: 1px; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--muted); font-family: 'Montserrat', sans-serif; transition: all 0.12s; }
+    .smbtn.edit:hover { border-color: var(--juniper); color: var(--juniper); }
+    .smbtn.del:hover { border-color: #c0392b; color: #c0392b; }
+    .int-flag { font-size: 9px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--copper); background: #fdf3e8; padding: 1px 6px; border-radius: 1px; }
+    .empty-msg { font-size: 11px; color: var(--muted); text-align: center; padding: 28px; font-weight: 300; }
+
+    .cl-entry { display: flex; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--beige-dark); }
+    .cl-entry:last-child { border-bottom: none; }
+    .cl-pip { width: 8px; height: 8px; border-radius: 50%; background: var(--copper); margin-top: 4px; flex-shrink: 0; }
+    .cl-body { flex: 1; }
+    .cl-action { font-size: 12px; font-weight: 600; color: var(--juniper-deeper); }
+    .cl-user { display: inline-block; font-size: 9px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; background: var(--juniper); color: var(--white); padding: 1px 7px; border-radius: 1px; margin-right: 6px; }
+    .cl-ts { font-size: 10px; color: var(--muted); margin-top: 3px; font-weight: 300; }
+    .cl-detail { font-size: 11px; color: var(--muted); margin-top: 3px; font-style: italic; font-weight: 300; }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="demo-banner">&#9888; Demo mode — populated with sample data for presentation purposes</div>
+
+  <div class="rpm-header">
+    <div class="rpm-header-inner">
+      <div class="rpm-logo-area">
+        <div class="csq"></div>
+        <div>
+          <div class="rpm-wordmark">RPM Living</div>
+          <div class="rpm-sub">CRMiQ Support Watchlist</div>
+        </div>
+      </div>
+      <span class="admin-ghost" onclick="openLogin()">&#9679;&#9679;&#9679;</span>
+    </div>
+  </div>
+  <div class="copper-bar"></div>
+
+  <div class="hero">
+    <h1>CRMiQ Support Watchlist</h1>
+    <p>The CRMiQ Support Watchlist — affectionately known as the <em>"You're Not Crazy" Log</em> — is maintained by Software Support to provide visibility into CRMiQ platform items currently being monitored or investigated. If something feels off, there's a good chance we're already tracking it here. <strong>If you see your issue on this list, no need to submit a ticket — we're already on it.</strong> Simply check back periodically to stay informed on progress, and look for the Resolved status to know when it's been addressed. Updates, status changes, and estimated resolution timelines will be provided as more information becomes available.</p>
+    <div class="hero-meta">
+      <span>Updated: <span id="pub-date">—</span></span>
+      <span>Tracked in real time</span>
+    </div>
+  </div>
+
+  <div class="stats-band">
+    <div class="stat-box"><div class="stat-lbl">In Progress</div><div class="stat-num active" id="sp">0</div></div>
+    <div class="stat-box"><div class="stat-lbl">Resolved</div><div class="stat-num done" id="sr">0</div></div>
+  </div>
+
+  <div class="filter-strip">
+    <span class="filter-lbl">View</span>
+    <button class="fbtn active" onclick="setF('all', this)">All</button>
+    <button class="fbtn" onclick="setF('resolved', this)">Resolved</button>
+  </div>
+
+  <div class="doc-wrap">
+    <div class="col-headers">
+      <div class="col-hdr">Date Added</div>
+      <div class="col-hdr">Issue</div>
+      <div class="col-hdr">ETA</div>
+      <div class="col-hdr">Status</div>
+      <div class="col-hdr">Available Workaround</div>
+    </div>
+    <div id="doc-list"></div>
+  </div>
+
+  <div class="rpm-footer">
+    <div class="csq-sm"></div>
+    <span class="footer-txt">RPM Living &mdash; CRMiQ Support Watchlist</span>
+  </div>
+
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="overlay" id="login-ov">
+  <div class="modal">
+    <div class="mhdr"><div class="csq" style="width:12px;height:12px;"></div><h2>Team Access</h2></div>
+    <p class="sub">This panel is for RPM Living team members only.</p>
+    <label class="flabel">Password</label>
+    <input class="finput" type="password" id="pw" placeholder="Enter team password" onkeydown="if(event.key==='Enter')doLogin()" />
+    <div class="login-err" id="lerr">Incorrect password. Please try again.</div>
+    <div class="modal-actions">
+      <button class="btn-copper" onclick="doLogin()">Sign In</button>
+      <button class="btn-ghost" onclick="closeLogin()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN MODAL -->
+<div class="overlay" id="admin-ov">
+  <div class="modal wide">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+      <div class="mhdr" style="margin-bottom:0;"><div class="csq" style="width:12px;height:12px;"></div><h2>Admin Panel</h2></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-ghost" onclick="closeAdmin()">Close</button>
+        <button class="btn-ghost" onclick="doLogout()">Sign Out</button>
+      </div>
+    </div>
+    <p class="sub">Internal use only — internal notes are never visible to the public.</p>
+    <div class="atabs">
+      <div class="atab active" id="tab-issues" onclick="switchTab('issues')">All Issues</div>
+      <div class="atab" id="tab-add" onclick="switchTab('add')">+ Add / Edit</div>
+      <div class="atab" id="tab-log" onclick="switchTab('log')">Change Log</div>
+    </div>
+    <div class="apanel show" id="panel-issues"><div id="admin-list"></div></div>
+    <div class="apanel" id="panel-add">
+      <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--juniper);margin-bottom:16px;" id="form-hdg">Add New Issue</div>
+      <label class="flabel">Your Name <span style="color:var(--copper);">*</span></label>
+      <input class="finput" type="text" id="f-user" placeholder="e.g. Jane Smith" />
+      <label class="flabel">Public Description <span style="color:var(--copper);">*</span></label>
+      <textarea class="finput" id="f-desc" placeholder="Describe the issue as users would understand it..."></textarea>
+      <div class="frow2">
+        <div><label class="flabel">Affected Area</label><input class="finput" type="text" id="f-area" placeholder="e.g. Contacts, Reporting" /></div>
+        <div><label class="flabel">Date Added</label><input class="finput" type="date" id="f-date" /></div>
+      </div>
+      <div class="frow2">
+        <div>
+          <label class="flabel">Status</label>
+          <select class="finput" id="f-status">
+            <option value="in-progress">In Progress</option>
+            <option value="resolved">Resolved</option>
+          </select>
+        </div>
+        <div>
+          <label class="flabel">ETA <span style="color:var(--muted);font-weight:400;text-transform:none;">(optional)</span></label>
+          <input class="finput" type="text" id="f-eta" placeholder="e.g. June 15 or TBD" />
+        </div>
+      </div>
+      <label class="flabel">Available Workaround <span style="color:var(--muted);font-weight:400;text-transform:none;">(shown publicly when applicable)</span></label>
+      <textarea class="finput" id="f-work" style="min-height:52px;" placeholder="Steps users can take in the meantime..."></textarea>
+      <label class="flabel" style="color:var(--copper);margin-top:20px;">Internal Note <span style="font-size:9px;font-weight:700;">&#9888; TEAM ONLY — NEVER SHOWN PUBLICLY</span></label>
+      <textarea class="finput" id="f-int" style="min-height:52px;border-color:#e8d5bf;" placeholder="Root cause, ticket link, assignee, escalation notes..."></textarea>
+      <div class="modal-actions">
+        <button class="btn-copper" id="sbmt-btn" onclick="submitIssue()">Add Issue</button>
+        <button class="btn-ghost" id="cancel-btn" style="display:none;" onclick="cancelEdit()">Cancel Edit</button>
+      </div>
+    </div>
+    <div class="apanel" id="panel-log"><div id="cl-list"></div></div>
+  </div>
+</div>
+
+<script>
+  /* ── CONFIGURATION ─────────────────────────────────────────────
+     Change ADMIN_PASSWORD to update the team login password.
+     ─────────────────────────────────────────────────────────── */
+  const ADMIN_PASSWORD = 'rpm-crm-2024';
+
+  /* ── DEMO DATA ── */
+  const DEMO_ISSUES = [
+    { id: 'i1', date: '2026-04-14', area: 'Contacts', desc: 'Duplicate contact records appearing after bulk CSV import. Affects imports of 500 or more rows, resulting in duplicate entries that must be manually cleaned up.', status: 'in-progress', eta: 'May 20, 2026', work: 'Import in batches of 200 rows or fewer to avoid triggering the duplication. Manually deduplicate using the Contacts merge tool under Settings > Data Management.', int: 'Root cause: dedup logic failing on large payloads. Ticket #CRM-4471 with engineering. Assigned to Dev Team B.' },
+    { id: 'i2', date: '2026-04-21', area: 'Reporting', desc: 'Custom report exports timing out when date ranges exceed 90 days. The export spinner runs indefinitely with no error message returned to the user.', status: 'in-progress', eta: 'TBD', work: 'Break large date ranges into smaller 30-day segments and merge the exported files manually.', int: 'Backend query optimization needed. No ETA from engineering yet. Escalated to product on 4/28.' },
+    { id: 'i3', date: '2026-04-28', area: 'Email', desc: 'Email sync showing a delay of up to 15 minutes on inbound messages. Outbound emails are unaffected. Issue appears intermittent and tied to peak usage windows.', status: 'in-progress', eta: 'May 15, 2026', work: '', int: 'Likely a queue bottleneck on the mail service. Infra team investigating. Ticket #CRM-4489.' },
+    { id: 'i4', date: '2026-03-30', area: 'Dashboard', desc: 'Occupancy rate widget on the main dashboard displaying incorrect percentages when filtered by region. Totals revert to correct figures when the filter is cleared.', status: 'in-progress', eta: 'May 22, 2026', work: 'Use the full Reporting module for accurate regional occupancy data until the dashboard widget is patched.', int: 'Filter state not being passed correctly to the widget data call. Fix in QA as of 5/1.' },
+    { id: 'i5', date: '2026-03-10', area: 'Leasing', desc: 'Electronic lease signature workflow occasionally skipping the guarantor signature step when the lease includes more than two occupants.', status: 'resolved', eta: '', work: '', int: 'Fixed in release v3.12.1 on 3/25. Regression introduced in v3.11. Verified closed.' },
+    { id: 'i6', date: '2026-02-18', area: 'Payments', desc: 'Recurring payment reminders were being sent twice to residents — once via email and once via SMS — even when only one channel was selected in notification preferences.', status: 'resolved', eta: '', work: '', int: 'Duplicate trigger in the notification service. Patched in v3.11.4. No further reports since 2/22.' },
+  ];
+
+  const DEMO_LOG = [
+    { id: 'cl1', ts: '2026-05-05T14:22:00.000Z', action: 'Updated issue', user: 'S. Mitchell', detail: '"Duplicate contact records appearing after bulk CSV import…" → In Progress' },
+    { id: 'cl2', ts: '2026-05-03T10:08:00.000Z', action: 'Updated issue', user: 'J. Torres',   detail: '"Occupancy rate widget displaying incorrect percentages…" → In Progress / eta May 22' },
+    { id: 'cl3', ts: '2026-04-29T09:15:00.000Z', action: 'Added new issue', user: 'S. Mitchell', detail: '"Email sync showing a delay of up to 15 minutes…" — In Progress' },
+    { id: 'cl4', ts: '2026-04-22T11:44:00.000Z', action: 'Added new issue', user: 'J. Torres',   detail: '"Custom report exports timing out when date ranges exceed 90 days…" — In Progress' },
+    { id: 'cl5', ts: '2026-04-14T08:30:00.000Z', action: 'Added new issue', user: 'S. Mitchell', detail: '"Duplicate contact records appearing after bulk CSV import…" — In Progress' },
+    { id: 'cl6', ts: '2026-03-25T16:00:00.000Z', action: 'Updated issue', user: 'J. Torres',   detail: '"Electronic lease signature workflow occasionally skipping guarantor…" → Resolved' },
+    { id: 'cl7', ts: '2026-02-22T13:20:00.000Z', action: 'Updated issue', user: 'S. Mitchell', detail: '"Recurring payment reminders were being sent twice…" → Resolved' },
+  ];
+
+  let issues = [...DEMO_ISSUES], changelog = [...DEMO_LOG], activeFilter = 'all', editId = null;
+
+  function fmtDate(iso) { try { return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } catch(e) { return iso || '—'; } }
+  function fmtTs(iso)   { try { return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch(e) { return iso; } }
+  function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function render() {
+    const el = document.getElementById('pub-date');
+    if (el) el.textContent = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    document.getElementById('sp').textContent = issues.filter(i => i.status === 'in-progress').length;
+    document.getElementById('sr').textContent = issues.filter(i => i.status === 'resolved').length;
+    renderDoc(); renderAdminList(); renderChangelog();
+  }
+
+  function renderDoc() {
+    let list = [...issues];
+    if (activeFilter === 'resolved') list = list.filter(i => i.status === 'resolved');
+    const el = document.getElementById('doc-list');
+    if (!list.length) { el.innerHTML = '<div class="empty-doc">No items in this category.</div>'; return; }
+    el.innerHTML = list.map(i => `
+      <div class="issue-row">
+        <div class="cell cell-date">${fmtDate(i.date)}</div>
+        <div class="cell">
+          ${i.area ? `<div><span class="area-chip">${esc(i.area)}</span></div>` : ''}
+          <div class="desc-text">${esc(i.desc)}</div>
+        </div>
+        <div class="cell cell-eta">${i.eta ? esc(i.eta) : '—'}</div>
+        <div class="cell"><span class="sbadge ${i.status}">${i.status === 'in-progress' ? 'In Progress' : 'Resolved'}</span></div>
+        <div class="cell cell-wa ${i.work ? 'has-wa' : 'no-wa'}">${i.work ? esc(i.work) : 'None at this time'}</div>
+      </div>`).join('');
+  }
+
+  function renderAdminList() {
+    const el = document.getElementById('admin-list'); if (!el) return;
+    const sorted = [...issues].sort((a, b) => new Date(b.date) - new Date(a.date));
+    if (!sorted.length) { el.innerHTML = '<div class="empty-msg">No issues yet.</div>'; return; }
+    el.innerHTML = sorted.map(i => `
+      <div class="air">
+        <div class="air-info">
+          <div class="air-title">${esc(i.desc.substring(0, 72))}${i.desc.length > 72 ? '…' : ''}</div>
+          <div class="air-meta">
+            <span class="sbadge ${i.status}" style="font-size:9px;padding:1px 7px;">${i.status === 'in-progress' ? 'In Progress' : 'Resolved'}</span>
+            ${i.area ? `<span style="color:var(--muted);font-size:10px;">${esc(i.area)}</span>` : ''}
+            ${i.int  ? `<span class="int-flag">&#9888; internal note</span>` : ''}
+          </div>
+        </div>
+        <div class="air-btns">
+          <button class="smbtn edit" onclick="startEdit('${i.id}')">Edit</button>
+          <button class="smbtn del"  onclick="delIssue('${i.id}')">Delete</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function renderChangelog() {
+    const el = document.getElementById('cl-list'); if (!el) return;
+    if (!changelog.length) { el.innerHTML = '<div class="empty-msg">No changes recorded yet.</div>'; return; }
+    el.innerHTML = changelog.map(c => `
+      <div class="cl-entry">
+        <div class="cl-pip"></div>
+        <div class="cl-body">
+          <div class="cl-action"><span class="cl-user">${esc(c.user)}</span>${esc(c.action)}</div>
+          <div class="cl-ts">${fmtTs(c.ts)}</div>
+          ${c.detail ? `<div class="cl-detail">${esc(c.detail)}</div>` : ''}
+        </div>
+      </div>`).join('');
+  }
+
+  function setF(f, btn) { activeFilter = f; document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderDoc(); }
+  function openLogin()  { document.getElementById('login-ov').classList.add('show'); document.getElementById('pw').value = ''; document.getElementById('lerr').style.display = 'none'; setTimeout(() => document.getElementById('pw').focus(), 100); }
+  function closeLogin() { document.getElementById('login-ov').classList.remove('show'); }
+  function doLogin()    { if (document.getElementById('pw').value === ADMIN_PASSWORD) { closeLogin(); document.getElementById('admin-ov').classList.add('show'); render(); } else { document.getElementById('lerr').style.display = 'block'; } }
+  function closeAdmin() { document.getElementById('admin-ov').classList.remove('show'); }
+  function doLogout()   { closeAdmin(); }
+  function switchTab(t) { ['issues','add','log'].forEach(id => { document.getElementById('tab-'+id).classList.toggle('active', id===t); document.getElementById('panel-'+id).classList.toggle('show', id===t); }); }
+
+  function logChange(action, user, detail) { changelog.unshift({ id: 'cl'+Date.now(), ts: new Date().toISOString(), action, user: user||'Team', detail }); }
+
+  function submitIssue() {
+    const desc = document.getElementById('f-desc').value.trim();
+    const user = document.getElementById('f-user').value.trim() || 'Team';
+    if (!desc) { alert('Description is required.'); return; }
+    const today = document.getElementById('f-date').value || new Date().toISOString().split('T')[0];
+    const data = { desc, area: document.getElementById('f-area').value.trim(), date: today, status: document.getElementById('f-status').value, eta: document.getElementById('f-eta').value.trim(), work: document.getElementById('f-work').value.trim(), int: document.getElementById('f-int').value.trim() };
+    if (editId) {
+      const idx = issues.findIndex(i => i.id === editId);
+      if (idx >= 0) { issues[idx] = { ...issues[idx], ...data }; logChange('Updated issue', user, `"${data.desc.substring(0,55)}…" → ${data.status === 'in-progress' ? 'In Progress' : 'Resolved'}`); }
+      cancelEdit();
+    } else {
+      issues.push({ id: 'i'+Date.now(), ...data });
+      logChange('Added new issue', user, `"${data.desc.substring(0,55)}…" — ${data.status === 'in-progress' ? 'In Progress' : 'Resolved'}`);
+      clearForm();
+    }
+    render(); switchTab('issues');
+  }
+
+  function startEdit(id) {
+    const i = issues.find(x => x.id === id); if (!i) return;
+    editId = id;
+    document.getElementById('f-desc').value   = i.desc;
+    document.getElementById('f-area').value   = i.area   || '';
+    document.getElementById('f-date').value   = i.date   ? i.date.split('T')[0] : '';
+    document.getElementById('f-status').value = i.status;
+    document.getElementById('f-eta').value    = i.eta    || '';
+    document.getElementById('f-work').value   = i.work   || '';
+    document.getElementById('f-int').value    = i.int    || '';
+    document.getElementById('f-user').value   = '';
+    document.getElementById('form-hdg').textContent      = 'Edit Issue';
+    document.getElementById('sbmt-btn').textContent      = 'Save Changes';
+    document.getElementById('cancel-btn').style.display  = 'inline-block';
+    switchTab('add');
+    document.querySelector('.modal.wide').scrollTop = 0;
+  }
+
+  function cancelEdit() {
+    editId = null; clearForm();
+    document.getElementById('form-hdg').textContent      = 'Add New Issue';
+    document.getElementById('sbmt-btn').textContent      = 'Add Issue';
+    document.getElementById('cancel-btn').style.display  = 'none';
+  }
+
+  function clearForm() {
+    ['f-desc','f-area','f-eta','f-work','f-int','f-user'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f-status').value = 'in-progress';
+    document.getElementById('f-date').value   = '';
+  }
+
+  function delIssue(id) {
+    const i = issues.find(x => x.id === id); if (!i) return;
+    if (!confirm('Remove this demo issue?')) return;
+    issues = issues.filter(x => x.id !== id);
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>
